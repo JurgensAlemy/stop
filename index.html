@@ -66,20 +66,24 @@ body.musica #notas-fondo{opacity:1}
 
 #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 18px 28px;gap:12px;position:relative;z-index:1}
 
-/* ---------- letra de la canción ---------- */
-#lyrics{
-  width:min(1000px,94vw);height:0;opacity:0;overflow:hidden;text-align:center;
-  transition:height .9s ease, opacity .9s ease;
-  display:flex;flex-direction:column;justify-content:center;gap:4px;
+/* ---------- letra: inglés a la izquierda, español a la derecha ---------- */
+.lyrics{
+  position:fixed;top:50%;transform:translateY(-50%);z-index:2;pointer-events:none;
+  width:clamp(200px,27vw,420px);display:flex;flex-direction:column;gap:10px;
+  opacity:0;transition:opacity 1.2s ease;
 }
-.con-musica #lyrics{height:140px;opacity:1;position:fixed;top:56px;left:50%;transform:translateX(-50%);z-index:2}
+body.musica .lyrics{opacity:1}
+body.musica .lyrics.vacia{opacity:0}
+#lyrics-en{left:max(40px,4vw);text-align:left}
+#lyrics-es{right:max(40px,4vw);text-align:right}
+.lyrics .idioma{font-family:var(--serif);font-size:.8rem;letter-spacing:.25em;text-transform:uppercase;color:var(--marron);opacity:.45}
+.lyrics .l{font-family:var(--serif);font-style:italic;font-weight:500}
+.lyrics .prev,.lyrics .next{font-size:1.05rem;color:var(--marron);opacity:.45;min-height:1.3em}
+.lyrics .now{font-family:var(--script);font-size:clamp(1.4rem,2.3vw,2.1rem);line-height:1.25;color:var(--marron-oscuro);min-height:1.3em;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.lyrics .now.cambia{animation:entra .7s ease}
 /* con la música, el disco queda justo al centro de la pantalla */
 #app.con-musica{padding:28px 18px}
 .con-musica #reproductor{padding-top:111px}
-#lyrics .l{font-family:var(--serif);font-style:italic;font-weight:500}
-#lyrics .prev,#lyrics .next{font-size:1.1rem;color:var(--marron);opacity:.45;min-height:1.3em}
-#lyrics .now{font-family:var(--script);font-size:clamp(1.6rem,3.4vw,2.5rem);color:var(--marron-oscuro);min-height:1.3em;text-shadow:0 1px 0 rgba(255,255,255,.7)}
-#lyrics .now.cambia{animation:entra .7s ease}
 @keyframes entra{from{opacity:0;transform:translateY(14px) scale(.97);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 
 /* ---------- escenario ---------- */
@@ -182,7 +186,7 @@ body.musica #notas-fondo{opacity:1}
 #reproductor{display:none;flex-direction:column;align-items:center;gap:14px;width:min(440px,92vw);opacity:0;transition:opacity 1.2s ease}
 .con-musica #reproductor{display:flex}
 .con-musica.listo #reproductor{opacity:1}
-.orbita{position:relative;width:min(400px,84vw,calc(100dvh - 420px));min-width:240px;aspect-ratio:1;display:grid;place-items:center;container-type:inline-size}
+.orbita{position:relative;width:min(400px,38vw,calc(100dvh - 300px));min-width:240px;aspect-ratio:1;display:grid;place-items:center;container-type:inline-size}
 .halo{
   position:absolute;inset:14%;border-radius:50%;
   background:radial-gradient(circle,rgba(184,80,90,.45),rgba(216,179,106,.25) 55%,transparent 72%);
@@ -267,7 +271,16 @@ button:focus-visible,#sobre:focus-visible{outline:3px solid var(--rosa);outline-
 
 @media (max-width:820px){
   #app{padding-top:80px}
-  .con-musica #lyrics{height:120px}
+}
+/* en celular: inglés arriba, español abajo, disco al centro */
+@media (max-width:900px){
+  .lyrics{width:92vw;left:50%!important;right:auto!important;text-align:center!important;gap:4px}
+  #lyrics-en{top:74px;transform:translateX(-50%)}
+  #lyrics-es{top:auto;bottom:22px;transform:translateX(-50%)}
+  .lyrics .prev,.lyrics .idioma{display:none}
+  .lyrics .now{font-size:1.3rem}
+  .lyrics .next{font-size:.95rem}
+  .orbita{width:min(84vw,calc(100dvh - 460px));min-width:190px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -278,15 +291,18 @@ button:focus-visible,#sobre:focus-visible{outline:3px solid var(--rosa);outline-
 <div id="sparkles" aria-hidden="true"></div>
 <div id="notas-fondo" aria-hidden="true"></div>
 
+<div id="lyrics-en" class="lyrics vacia" aria-live="polite" lang="en">
+  <div class="idioma">English</div>
+  <div class="l prev"></div><div class="l now"></div><div class="l next"></div>
+</div>
+<div id="lyrics-es" class="lyrics vacia" aria-live="polite">
+  <div class="idioma">Español</div>
+  <div class="l prev"></div><div class="l now"></div><div class="l next"></div>
+</div>
+
 <button id="leer" type="button">¿Quieres leer aquí la cartita completa mi vida hermosa?</button>
 
 <div id="app">
-  <div id="lyrics" aria-live="polite">
-    <div class="l prev"></div>
-    <div class="l now"></div>
-    <div class="l next"></div>
-  </div>
-
   <div id="stage">
     <div id="escena">
       <div id="sobre" role="button" tabindex="0" aria-label="Abrir la carta">
@@ -358,10 +374,13 @@ const ESPERA_BOTON_CARTA = 10;
    (sin subirlo a internet), algunos navegadores no dejan leer el .txt;
    en ese caso pega la letra también aquí abajo, entre las dos comillas `
    ========================================================= */
-const LETRA = ``;
+const LETRA = ``;      // inglés  (o en musica/letra.txt)
+const LETRA_ES = ``;   // español (o en musica/letra-es.txt)
 
 const INICIO_LETRA = 8;   // segundo en que empieza la voz
 const FINAL_LIBRE  = 6;   // segundos al final sin letra
+const ADELANTO_ES  = 0.3; // lo mismo, pero solo para la letra en español
+const ADELANTO     = 0.3; // segundos: súbelo si la letra sale tarde, bájalo (o ponlo negativo) si sale antes
 
 /* ========================================================= */
 const $ = s => document.querySelector(s);
@@ -553,58 +572,125 @@ $('#barra').addEventListener('click', e => {
   if(audio.duration) audio.currentTime = ((e.clientX - r.left)/r.width) * audio.duration;
 });
 
-/* ---------- letra ---------- */
-let LINEAS = [], sinTiempos = false, actual = -1;
-const prev = $('#lyrics .prev'), now = $('#lyrics .now'), next = $('#lyrics .next');
-
-if(LETRA.trim()) parsear(LETRA);
-else fetch('musica/letra.txt').then(r => r.ok ? r.text() : '').then(parsear).catch(()=>{});
+/* ---------- letra: inglés a la izquierda, español a la derecha ----------
+   Formatos que acepta cada archivo:
+   (0:14) texto  o  (~00:14) texto        ← tal cual lo copias de la transcripción
+   0:14 | texto                          ← una línea por renglón
+   [00:14.20] texto                      ← archivos .lrc
+   texto sin tiempos                     ← se reparte solo (menos exacto) */
+let LINEAS = [];   // letra en inglés (la usa el modo #marcar)
+const PISTAS = [
+  { el: $('#lyrics-en'), url: 'musica/letra.txt',    inline: LETRA,    ajuste: ADELANTO },
+  { el: $('#lyrics-es'), url: 'musica/letra-es.txt', inline: LETRA_ES, ajuste: ADELANTO_ES }
+];
+PISTAS.forEach((p, n) => {
+  p.lineas = []; p.sinTiempos = false; p.actual = null;
+  p.prev = p.el.querySelector('.prev'); p.now = p.el.querySelector('.now'); p.next = p.el.querySelector('.next');
+  const usar = txt => {
+    Object.assign(p, parsear(txt || ''));
+    if(n === 0) LINEAS = p.lineas;
+    p.el.classList.toggle('vacia', !p.lineas.length);
+    repartir(p);
+  };
+  if(p.inline.trim()) usar(p.inline);
+  else fetch(p.url).then(r => r.ok ? r.text() : '').then(usar).catch(() => usar(''));
+});
 
 function parsear(txt){
-  const re = /^(\d+):(\d{2}(?:\.\d+)?)\s*[|\-–]\s*(.*)$/;
   const lineas = [];
+  if(/\(~?\s*\d+:\d{2}(?:\.\d+)?\)/.test(txt)){
+    const partes = txt.split(/\(~?\s*(\d+):(\d{2}(?:\.\d+)?)\)/);
+    for(let k = 1; k + 2 < partes.length; k += 3){
+      const texto = partes[k+2].replace(/\s+/g, ' ').trim();
+      if(texto) lineas.push({ t: parseInt(partes[k])*60 + parseFloat(partes[k+1]), texto });
+    }
+    return { lineas, sinTiempos: false };
+  }
+  const re = /^(\d+):(\d{2}(?:\.\d+)?)\s*[|\-–]\s*(.*)$/;
   txt.split(/\r?\n/).forEach(raw => {
     const l = raw.trim();
-    if(!l || l.startsWith('#') || /^\[.*\]$/.test(l)) return;   // vacías, comentarios y etiquetas [Verse 1]
+    const lrc = l.match(/^\[(\d+):(\d{2}(?:\.\d+)?)\]\s*(.*)$/);
+    if(lrc){ if(lrc[3]) lineas.push({ t: parseInt(lrc[1])*60 + parseFloat(lrc[2]), texto: lrc[3] }); return; }
+    if(!l || l.startsWith('#') || /^\[.*\]$/.test(l)) return;
     const m = l.match(re);
     if(m) lineas.push({ t: parseInt(m[1])*60 + parseFloat(m[2]), texto: m[3] });
     else  lineas.push({ t: null, texto: l });
   });
   const hayTiempos = lineas.some(x => x.t !== null);
-  if(hayTiempos){
-    let ult = 0;
-    lineas.forEach(x => { if(x.t === null) x.t = ult + 2.5; ult = x.t; });
-    sinTiempos = false;
-  } else sinTiempos = true;
-  LINEAS = lineas;
-  repartir();
+  if(hayTiempos){ let ult = 0; lineas.forEach(x => { if(x.t === null) x.t = ult + 2.5; ult = x.t; }); }
+  return { lineas, sinTiempos: !hayTiempos };
 }
 
-function repartir(){
-  if(!sinTiempos || !LINEAS.length || !audio.duration) return;
+function repartir(p){
+  if(!p.sinTiempos || !p.lineas.length || !audio.duration) return;
   const total = Math.max(10, audio.duration - INICIO_LETRA - FINAL_LIBRE);
-  const pesos = LINEAS.map(x => Math.max(x.texto.length, 8));
+  const pesos = p.lineas.map(x => Math.max(x.texto.length, 8));
   const suma = pesos.reduce((a,b)=>a+b,0);
   let t = INICIO_LETRA;
-  LINEAS.forEach((x,i) => { x.t = t; t += total * pesos[i] / suma; });
+  p.lineas.forEach((x,i) => { x.t = t; t += total * pesos[i] / suma; });
 }
-audio.addEventListener('loadedmetadata', repartir);
+audio.addEventListener('loadedmetadata', () => PISTAS.forEach(repartir));
 
 const fmt = s => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 audio.addEventListener('timeupdate', () => {
   $('#progreso').style.width = (audio.currentTime/(audio.duration||1))*100 + '%';
   $('#tiempo').textContent = fmt(audio.currentTime);
-  if(!LINEAS.length) return;
-  let idx = -1;
-  for(let k=0;k<LINEAS.length;k++){ if(LINEAS[k].t !== null && LINEAS[k].t <= audio.currentTime) idx = k; }
-  if(idx !== actual){
-    actual = idx;
-    prev.textContent = LINEAS[idx-1]?.texto || '';
-    now.textContent  = LINEAS[idx]?.texto || '♪';
-    next.textContent = LINEAS[idx+1]?.texto || '';
-    now.classList.remove('cambia'); void now.offsetWidth; now.classList.add('cambia');
-  }
+  PISTAS.forEach(p => {
+    if(!p.lineas.length) return;
+    let idx = -1;
+    for(let k=0;k<p.lineas.length;k++){ if(p.lineas[k].t !== null && p.lineas[k].t <= audio.currentTime + p.ajuste) idx = k; }
+    if(idx !== p.actual){
+      p.actual = idx;
+      p.prev.textContent = p.lineas[idx-1]?.texto || '';
+      p.now.textContent  = p.lineas[idx]?.texto || '♪';
+      p.next.textContent = p.lineas[idx+1]?.texto || '';
+      p.now.classList.remove('cambia'); void p.now.offsetWidth; p.now.classList.add('cambia');
+    }
+  });
 });
+
+/* ---------- modo para marcar los tiempos de la letra ----------
+   Abre la página con #marcar al final del link (por ejemplo .../index.html#marcar).
+   Mientras suena la canción, toca "Marcar línea" (o la tecla M) justo cuando empieza cada línea.
+   Al final toca "Copiar" y pega el resultado en musica/letra.txt. Ella nunca ve este panel. */
+if(location.hash === '#marcar'){
+  const panel = document.createElement('div');
+  panel.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:120;width:min(520px,94vw);background:var(--papel);border:2px solid var(--marron);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-family:Georgia,serif;box-shadow:0 8px 20px rgba(62,36,21,.3)';
+  panel.innerHTML = '<div id="m-sig" style="width:100%;text-align:center;font-size:.95rem"></div>'
+    + '<button type="button" id="m-btn" style="padding:10px 18px;font-size:1rem">Marcar línea (M)</button>'
+    + '<button type="button" id="m-copiar" style="padding:10px 14px">Copiar</button>'
+    + '<button type="button" id="m-reiniciar" style="padding:10px 14px">Reiniciar</button>';
+  document.body.appendChild(panel);
+  const sig = panel.querySelector('#m-sig');
+  let tiempos = [];
+  const mostrar = () => {
+    if(!LINEAS.length){ sig.textContent = 'Cargando la letra…'; return; }
+    sig.textContent = tiempos.length < LINEAS.length
+      ? 'Siguiente (' + (tiempos.length + 1) + '/' + LINEAS.length + '): ' + LINEAS[tiempos.length].texto
+      : 'Listo, ya marcaste todas. Toca Copiar.';
+  };
+  const espera = setInterval(() => { mostrar(); if(LINEAS.length) clearInterval(espera); }, 300);
+  function marcarLinea(){
+    if(tiempos.length >= LINEAS.length || audio.paused) return;
+    tiempos.push(audio.currentTime); mostrar();
+  }
+  panel.querySelector('#m-btn').addEventListener('click', marcarLinea);
+  addEventListener('keydown', e => { if(e.key === 'm' || e.key === 'M') marcarLinea(); });
+  panel.querySelector('#m-reiniciar').addEventListener('click', () => { tiempos = []; audio.currentTime = 0; mostrar(); });
+  panel.querySelector('#m-copiar').addEventListener('click', async () => {
+    const t2 = s => Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0');
+    const txt = LINEAS.map((x, k) => t2(tiempos[k] ?? x.t ?? 0) + ' | ' + x.texto).join('\n');
+    try{
+      await navigator.clipboard.writeText(txt);
+      sig.textContent = 'Copiado. Pégalo en musica/letra.txt en lugar de la letra anterior.';
+    }catch(e){
+      const area = document.createElement('textarea');
+      area.value = txt; area.style.cssText = 'width:100%;height:160px';
+      panel.appendChild(area); area.select();
+      sig.textContent = 'Copia este texto y pégalo en musica/letra.txt';
+    }
+  });
+}
 </script>
 </body>
 </html>
